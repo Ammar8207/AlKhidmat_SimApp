@@ -1,0 +1,8 @@
+services:
+  alkhidmat-simapp:
+    build: .
+    image: alkhidmat-simapp:latest
+    container_name: alkhidmat-simapp
+    ports:
+      - "8081:8080"
+    restart: unless-stopped

@@ -1,0 +1,590 @@
+@page "/simulator"
+@rendermode InteractiveServer
+@using System.Text
+@using System.Globalization
+
+<PageTitle>Simulator | Al-Khidmat SimApp</PageTitle>
+<main class="simulator-page">
+<h1>Queue Simulator</h1>
+<p class="sub">Discrete event simulation: one or more servers, FIFO or priority queue.</p>
+
+<div class="card"><h2>1 · System</h2>
+    <div class="row">
+        <label>Servers<input type="number" min="1" max="10" @bind="settings.Servers" /></label>
+        <label>Clock unit<select @bind="settings.ClockUnit">
+            @foreach (TimeUnit u in Enum.GetValues<TimeUnit>()) { <option value="@u">@Units.Plural(u)</option> }
+        </select></label>
+    </div>
+    <p class="hint system-note">The simulation counts whole @Units.Plural(settings.ClockUnit). Everything you type below (in any unit) is converted to it, and all results are shown in it. For Poisson arrivals, the number of customers equals the arrival table's row count.</p>
+    <label class="compact-select">Queue discipline
+        <select value="@(settings.UsePriority ? "priority" : "fifo")" @onchange="ChangeQueueDiscipline">
+            <option value="fifo">FIFO queue</option>
+            <option value="priority">Priority queue</option>
+        </select>
+    </label>
+    @if (settings.UsePriority)
+    {
+        <label class="check"><input type="checkbox" @bind="settings.Preemptive" /> A better priority can interrupt a running customer (preemptive)</label>
+        <div class="row">
+            <label>Priority from (1 = highest)<input type="number" min="1" @bind="settings.PriorityMin" /></label>
+            <label>Priority to<input type="number" min="1" @bind="settings.PriorityMax" /></label>
+        </div>
+        <p class="hint">Each customer gets a random whole number in this range for each run. A smaller number is served first.</p>
+    }
+</div>
+
+<div class="card"><h2>2 · Arrivals</h2>
+    <TimeInput @bind-Mode="settings.ArrivalMode" @bind-Value="settings.ArrivalValue" @bind-Unit="settings.ArrivalUnit"
+               RateLabel="Arrival rate" AverageLabel="Mean time between arrivals" />
+    <p class="hint @(ArrivalWarn() ? "warn" : "")">@ArrivalInfo()</p>
+    <label class="check"><input type="checkbox" @bind="settings.FirstAtZero" /> First customer arrives at time 0</label>
+</div>
+
+<div class="card"><h2>3 · Service times</h2>
+    <label class="distribution-select">Service distribution
+        <select value="@ServiceSelection" @onchange="ChangeServiceDistribution">
+            <option value="exponential">Exponential</option>
+            <option value="uniform">Uniform</option>
+        </select>
+    </label>
+    @if (settings.Service == ServiceType.Exponential)
+    {
+        <TimeInput @bind-Mode="settings.ServiceMode" @bind-Value="settings.ServiceValue" @bind-Unit="settings.ServiceUnit"
+                   RateLabel="Service rate" AverageLabel="Mean service time" />
+    }
+    else
+    {
+        <label class="distribution-select">Uniform parameters
+            <select value="@UniformParametersSelection" @onchange="ChangeUniformParameters">
+                <option value="mean-variance">Mean &amp; variance</option>
+                <option value="min-max">Minimum &amp; maximum</option>
+            </select>
+        </label>
+        @if (settings.UniformBy == UniformBy.MeanVariance)
+        {
+            <TimeInput @bind-Mode="settings.UniformMode" @bind-Value="settings.UniformMean" @bind-Unit="settings.UniformUnit"
+                       RateLabel="Service rate" AverageLabel="Mean service time" />
+            <label>Variance (σ²)
+                <div class="inl">
+                    <input type="number" step="any" min="0" @bind="settings.UniformVariance" />
+                    <select @bind="settings.VarianceUnit">
+                        @foreach (TimeUnit u in Enum.GetValues<TimeUnit>()) { <option value="@u">@Units.Squared(u)</option> }
+                    </select>
+                </div>
+            </label>
+        }
+        else
+        {
+            <div class="row">
+                <label>Minimum a<input type="number" step="any" min="0" @bind="settings.ServiceMin" /></label>
+                <label>Maximum b<input type="number" step="any" min="0" @bind="settings.ServiceMax" /></label>
+                <label>Unit<select @bind="settings.UniformUnit">
+                    @foreach (TimeUnit u in Enum.GetValues<TimeUnit>()) { <option value="@u">@Units.Plural(u)</option> }
+                </select></label>
+            </div>
+        }
+    }
+    <p class="hint @(ServiceWarn() ? "warn" : "")">@ServiceInfo()</p>
+</div>
+
+<div class="card"><button class="go" @onclick="Run">Run simulation</button></div>
+
+@if (error != null) { <div class="card err">@error</div> }
+
+@if (res != null)
+{
+    <p class="hint">@res.CustomerCount customers simulated. @res.StopReason</p>
+    <div class="card"><h2>Gantt chart</h2>
+        <div class="gantt">
+        @for (int k = 1; k <= res.Servers; k++)
+        {
+            int cursor = 0;
+            bool first = true;
+            <div class="grow">
+                <div class="gname @(res.UsePriority ? "pr" : "")">Server @k</div>
+                <div class="track">
+                @foreach (Segment g in res.Segments.Where(x => x.Server == k))
+                {
+                    int gap = g.Start - cursor;
+                    int len = g.End - g.Start;
+                    <div class="seg2" style="margin-left:@(gap * Scale)px;width:@(len * Scale)px">
+                        @if (res.UsePriority) { <div class="gpri">P@(g.Priority)</div> }
+                        <div class="gbox" title="@Label(g)">@Label(g)</div>
+                        <div class="gtimes">
+                            @if (first || gap > 0) { <span class="l">@g.Start</span> }
+                            <span class="r">@g.End</span>
+                        </div>
+                        <div class="gbrk"></div>
+                        <div class="gmin">@len</div>
+                    </div>
+                    cursor = g.End;
+                    first = false;
+                }
+                </div>
+            </div>
+        }
+        </div>
+        <p class="hint">Boxes show who is being served (the small P number above a box is that customer's priority), the times under the edges are clock times, and the number at the bottom is the @UL served. A customer who was interrupted appears in more than one box.</p>
+    </div>
+
+    <div class="card"><h2>Big picture <span class="badge @Status().Css">@Status().Text</span></h2>
+        <div class="grid">
+            <div class="m"><span>Avg wait time</span><b>@Num(res.Report.AvgWait)</b></div>
+            <div class="m"><span>Avg turnaround time</span><b>@Num(res.Report.AvgTurnaround)</b></div>
+            <div class="m"><span>Customers who waited</span><b>@Pct(res.Report.ProbWait)</b></div>
+            <div class="m"><span>Server utilization</span><b>@Pct(res.Report.Utilization)</b></div>
+            <div class="m"><span>Longest queue</span><b>@res.Report.MaxQueueLength</b></div>
+        </div>
+        @foreach (string t in Insights()) { <p class="ins">@t</p> }
+    </div>
+
+    <div class="graphs">
+        <div class="card"><h2>Wait time per customer</h2>
+            <div class="lg"><span><i style="background:@Orange"></i>Wait (@U)</span></div>
+            @WaitChart()
+            <p class="hint">Who waited and for how long. The dashed line is the average wait.</p></div>
+        <div class="card"><h2>Turnaround time per customer</h2>
+            <div class="lg"><span><i style="background:@Blue"></i>Service</span><span><i style="background:@Orange"></i>Wait</span></div>
+            @TurnaroundChart()
+            <p class="hint">Turnaround = wait + service, so the full bar shows where each customer's time went.</p></div>
+        <div class="card"><h2>Inter-arrival vs service time</h2>
+            <div class="lg"><span><i style="background:@Yellow"></i>Inter-arrival</span><span><i style="background:@Blue"></i>Service</span></div>
+            @FlowChart()
+            <p class="hint">When service bars are taller than inter-arrival bars, work arrives faster than it is finished.</p></div>
+        <div class="card"><h2>Queue length over time</h2>
+            <div class="lg"><span><i style="background:@Blue"></i>Customers waiting</span></div>
+            @QueueChart()
+            <p class="hint">Number of customers waiting (not being served) at each @US of the simulation.</p></div>
+        <div class="card"><h2>Server utilization</h2>
+            @for (int k = 0; k < res.Servers; k++)
+            {
+                <div class="um"><span>Server @(k + 1)</span><div class="bar"><div style="width:@Pc(res.Report.ServerUtilization[k])"></div></div><b>@Pct(res.Report.ServerUtilization[k])</b></div>
+            }
+            @if (res.Servers > 1)
+            {
+                <div class="um"><span>Overall</span><div class="bar"><div style="width:@Pc(res.Report.Utilization)"></div></div><b>@Pct(res.Report.Utilization)</b></div>
+            }
+            <p class="hint">Share of the total time each server was busy. The dashed line marks 85%, above which waiting grows quickly.</p></div>
+        @if (res.UsePriority)
+        {
+            <div class="card"><h2>Average wait by priority</h2>
+                <div class="lg"><span><i style="background:@Orange"></i>Avg wait</span><span><i style="background:@Blue"></i>Avg turnaround</span></div>
+                @PriorityChart()
+                <p class="hint">Shows whether the priority rule really favours the most important customers.</p></div>
+        }
+    </div>
+
+    <div class="card"><h2>Customer table</h2>
+        <div class="scroll"><table>
+            <thead><tr>
+                <th>Cust</th>
+                @if (res.UsePriority) { <th>Priority</th> }
+                <th>Inter-arrival</th><th>Arrival</th>
+                <th>Service</th>
+                <th>Start</th><th>End</th><th>Turnaround</th><th>Wait</th><th>Response</th>
+            </tr></thead>
+            <tbody>
+            @foreach (Customer c in res.Customers)
+            {
+                <tr>
+                    <td>@("C" + c.Id)</td>
+                    @if (res.UsePriority) { <td>@c.Priority</td> }
+                    <td>@c.InterArrival</td><td>@c.Arrival</td>
+                    <td>@c.Service</td>
+                    <td>@c.Start</td><td>@c.End</td><td>@c.Turnaround</td><td>@c.Wait</td><td>@c.Response</td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+        <p class="hint">Turnaround = End − Arrival. Wait = Turnaround − Service. Response = first Start − Arrival.</p>
+    </div>
+
+    <div class="card"><h2>Performance measures</h2>
+        <div class="grid">
+            <div class="m"><span>Total simulation time</span><b>@res.Report.TotalTime @U</b></div>
+            <div class="m"><span>Avg inter-arrival time</span><b>@Num(res.Report.AvgInterArrival)</b></div>
+            <div class="m"><span>Avg service time</span><b>@Num(res.Report.AvgService)</b></div>
+            <div class="m"><span>Avg turnaround time</span><b>@Num(res.Report.AvgTurnaround)</b></div>
+            <div class="m"><span>Avg wait time</span><b>@Num(res.Report.AvgWait)</b></div>
+            <div class="m"><span>Avg response time</span><b>@Num(res.Report.AvgResponse)</b></div>
+            <div class="m"><span>Probability of waiting</span><b>@Num(res.Report.ProbWait)</b></div>
+            <div class="m"><span>Avg queue length</span><b>@Num(res.Report.AvgQueueLength)</b></div>
+            <div class="m"><span>Server utilization</span><b>@Pct(res.Report.Utilization)</b></div>
+            @if (res.Servers > 1)
+            {
+                for (int k = 0; k < res.Servers; k++)
+                {
+                    <div class="m"><span>Server @(k + 1) utilization</span><b>@Pct(res.Report.ServerUtilization[k])</b></div>
+                }
+            }
+        </div>
+        <p class="hint">Utilization = busy time ÷ (servers × total time). Avg queue length = total waiting time ÷ total time.</p>
+    </div>
+
+    @if (res.UsePriority)
+    {
+        <div class="card"><h2>Priority-wise averages</h2>
+            <div class="scroll"><table>
+                <thead><tr><th>Priority</th><th>Customers</th><th>Avg turnaround</th><th>Avg wait</th><th>Avg response</th><th>Avg service</th></tr></thead>
+                <tbody>
+                @foreach (PriorityRow p in res.Report.ByPriority)
+                {
+                    <tr><td>@p.Priority</td><td>@p.Count</td><td>@Num(p.AvgTurnaround)</td><td>@Num(p.AvgWait)</td><td>@Num(p.AvgResponse)</td><td>@Num(p.AvgService)</td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div>
+    }
+
+    @if (res.CumTable.Count > 0)
+    {
+    <div class="card"><h2>Poisson table used for arrival times</h2>
+        <div class="scroll"><table>
+            <thead><tr><th>Time between arrivals (@UL)</th><th>Cumulative probability</th><th>Random number from</th></tr></thead>
+            <tbody>
+            @for (int x = 0; x < res.CumTable.Count; x++)
+            {
+                <tr><td>@x</td><td>@res.CumTable[x].ToString("F4")</td><td>@(x == 0 ? "0.0001" : (res.CumTable[x - 1] + 0.0001).ToString("F4"))</td></tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+    }
+
+    <div class="card"><h2>Random numbers used</h2>
+        <div class="scroll"><table>
+            <thead><tr>
+                <th>Cust</th>
+                <th>Random (arrival)</th>
+                <th>Random (service)</th>
+            </tr></thead>
+            <tbody>
+            @foreach (Customer c in res.Customers)
+            {
+                <tr>
+                    <td>@("C" + c.Id)</td>
+                    <td>@(c.RandomArrival > 0 ? c.RandomArrival.ToString("F4") : "-")</td>
+                    <td>@(c.RandomService > 0 ? c.RandomService.ToString("F4") : "-")</td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+        <p class="hint">The first customer has no arrival random number when they arrive at time 0.</p>
+    </div>
+}
+</main>
+
+@code {
+    const int Scale = 26;               // pixels per minute on the Gantt chart
+    Settings settings = new Settings();
+    SimResult? res;
+    string U => Units.Short(res!.ClockUnit);        // sec / min / hr / day
+    string UL => Units.Plural(res!.ClockUnit);      // seconds / minutes / ...
+    string US => Units.Singular(res!.ClockUnit);    // second / minute / ...
+
+    // ---------- what the simulation will really use (shown under the inputs) ----------
+    string Clk => Units.Plural(settings.ClockUnit);
+    const string TooCoarse = " That is shorter than one clock unit: choose a smaller clock unit for accurate results.";
+
+    string ArrivalInfo()
+    {
+        try
+        {
+            double m = Units.ArrivalMean(settings);
+            string s = "The simulation will use a mean of " + Num(m) + " " + Clk + " between arrivals (about " + Num(1 / m) + " per " + Units.Singular(settings.ClockUnit) + ").";
+            return m < 0.5 ? s + TooCoarse : s;
+        }
+        catch (ArgumentException ex) { return ex.Message; }
+    }
+    bool ArrivalWarn()
+    {
+        try { return Units.ArrivalMean(settings) < 0.5; } catch (ArgumentException) { return true; }
+    }
+
+    string ServiceInfo()
+    {
+        try
+        {
+            double mean, min, max;
+            Units.ServiceParams(settings, out mean, out min, out max);
+            string s = settings.Service == ServiceType.Exponential
+                ? "The simulation will use a mean service time of " + Num(mean) + " " + Clk + "."
+                : "The simulation will use service times between " + Num(min) + " and " + Num(max) + " " + Clk + " (mean " + Num(mean) + ").";
+            if (mean < 0.5) s += TooCoarse;
+            return s + " Times are rounded to whole " + Clk + " (at least 1).";
+        }
+        catch (ArgumentException ex) { return ex.Message; }
+    }
+    bool ServiceWarn()
+    {
+        try { double m, a, b; Units.ServiceParams(settings, out m, out a, out b); return m < 0.5; } catch (ArgumentException) { return true; }
+    }
+
+    string? error;
+
+    void Run()
+    {
+        try { res = Simulator.Run(settings); error = null; }
+        catch (Exception ex) { res = null; error = ex.Message; }
+    }
+
+    string ServiceSelection => settings.Service switch
+    {
+        ServiceType.Exponential => "exponential",
+        ServiceType.Uniform => "uniform",
+        _ => throw new ArgumentOutOfRangeException(nameof(settings.Service))
+    };
+
+    string UniformParametersSelection => settings.UniformBy switch
+    {
+        UniformBy.MeanVariance => "mean-variance",
+        UniformBy.MinMax => "min-max",
+        _ => throw new ArgumentOutOfRangeException(nameof(settings.UniformBy))
+    };
+
+    void ChangeQueueDiscipline(ChangeEventArgs args)
+    {
+        settings.UsePriority = args.Value?.ToString() switch
+        {
+            "fifo" => false,
+            "priority" => true,
+            _ => throw new ArgumentException("Select FIFO queue or priority queue.")
+        };
+    }
+
+    void ChangeServiceDistribution(ChangeEventArgs args)
+    {
+        settings.Service = args.Value?.ToString() switch
+        {
+            "exponential" => ServiceType.Exponential,
+            "uniform" => ServiceType.Uniform,
+            _ => throw new ArgumentException("Select exponential or uniform service.")
+        };
+    }
+
+    void ChangeUniformParameters(ChangeEventArgs args)
+    {
+        settings.UniformBy = args.Value?.ToString() switch
+        {
+            "mean-variance" => UniformBy.MeanVariance,
+            "min-max" => UniformBy.MinMax,
+            _ => throw new ArgumentException("Select uniform parameters.")
+        };
+    }
+
+    string Label(Segment g)
+    {
+        return "C" + g.CustomerId;
+    }
+
+
+    // ---------- colours ----------
+    const string Blue = "#2f6fed", Orange = "#e8743b", Yellow = "#d99a00", GridLine = "#e3e6ec", Muted = "#667085";
+
+    // ---------- big picture ----------
+    (string Text, string Css) Status()
+    {
+        double u = res!.Report.Utilization;
+        if (u >= 0.85) return ("Heavily loaded", "b-hi");
+        if (u >= 0.60) return ("Balanced", "b-ok");
+        return ("Underused", "b-lo");
+    }
+
+    List<string> Insights()
+    {
+        Report r = res!.Report;
+        List<string> list = new List<string>();
+
+        string busy = Pct(r.Utilization);
+        if (r.Utilization >= 0.85)
+            list.Add("Servers are busy " + busy + " of the time, so a new arrival will often find every server taken. Above 85% waits grow quickly.");
+        else if (r.Utilization >= 0.60)
+            list.Add("Servers are busy " + busy + " of the time: a healthy balance between using the servers and keeping waits short.");
+        else
+            list.Add("Servers are busy only " + busy + " of the time, so there is spare capacity.");
+
+        if (r.AvgInterArrival > 0 && r.AvgService >= res.Servers * r.AvgInterArrival)
+            list.Add("On average service takes longer than the servers can absorb at this arrival rate, so the queue tends to keep growing.");
+
+        if (res.UsePriority && r.ByPriority.Count > 1)
+        {
+            PriorityRow a = r.ByPriority[0], b = r.ByPriority[r.ByPriority.Count - 1];
+            if (a.AvgWait < b.AvgWait)
+                list.Add("Priority is working: priority " + a.Priority + " waited " + Num(a.AvgWait) + " " + U + " on average, priority " + b.Priority + " waited " + Num(b.AvgWait) + " " + U + ".");
+            else
+                list.Add("Priority made no difference to waiting in this run (priority " + a.Priority + ": " + Num(a.AvgWait) + " " + U + ", priority " + b.Priority + ": " + Num(b.AvgWait) + " " + U + ").");
+        }
+
+        Customer worst = res.Customers[0];
+        foreach (Customer c in res.Customers) if (c.Wait > worst.Wait) worst = c;
+        if (worst.Wait == 0)
+            list.Add("Nobody had to wait.");
+        else
+            list.Add("Longest wait was C" + worst.Id + (res.UsePriority ? " (P" + worst.Priority + ")" : "") + " at " + worst.Wait + " " + U + ". The queue never held more than " + r.MaxQueueLength + (r.MaxQueueLength == 1 ? " person." : " people."));
+
+        if (res.Servers > 1)
+        {
+            int hi = 0, lo = 0;
+            for (int k = 1; k < res.Servers; k++)
+            {
+                if (r.ServerUtilization[k] > r.ServerUtilization[hi]) hi = k;
+                if (r.ServerUtilization[k] < r.ServerUtilization[lo]) lo = k;
+            }
+            double diff = r.ServerUtilization[hi] - r.ServerUtilization[lo];
+            if (diff >= 0.05)
+                list.Add("Server " + (hi + 1) + " carried " + (diff * 100).ToString("F0") + " points more work than server " + (lo + 1) + ", so the load is uneven.");
+            else
+                list.Add("Work is shared evenly between the servers.");
+        }
+        return list;
+    }
+
+    // ---------- graphs (plain SVG, no extra libraries) ----------
+    class Ser { public string Color = ""; public double[] Data = new double[0]; }
+
+    static string F(double v) { return v.ToString("0.##", CultureInfo.InvariantCulture); }
+    string Pc(double v) { return F(Math.Min(v, 1) * 100) + "%"; }
+
+    static double NiceStep(double raw)
+    {
+        if (raw <= 0) return 1;
+        double mag = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        double f = raw / mag;
+        double nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+        return nf * mag;
+    }
+
+    static void GridLines(StringBuilder sb, double top, double left, double t, double pw, double ph)
+    {
+        for (int k = 0; k <= 4; k++)
+        {
+            double y = t + ph - ph * k / 4;
+            sb.Append("<line x1=\"" + F(left) + "\" x2=\"" + F(left + pw) + "\" y1=\"" + F(y) + "\" y2=\"" + F(y) + "\" stroke=\"" + GridLine + "\"/>");
+            sb.Append("<text x=\"" + F(left - 5) + "\" y=\"" + F(y + 4) + "\" text-anchor=\"end\" font-size=\"11\" fill=\"" + Muted + "\">" + F(top * k / 4) + "</text>");
+        }
+    }
+
+    static MarkupString Svg(StringBuilder sb, string aria)
+    {
+        return new MarkupString("<svg viewBox=\"0 0 360 190\" role=\"img\" aria-label=\"" + aria + "\">" + sb + "</svg>");
+    }
+
+    // one group of bars per label; stacked = segments piled on top of each other
+    MarkupString BarChart(string[] lbl, List<Ser> ser, bool stacked, string aria, double avg = -1)
+    {
+        const double L = 36, R = 10, T = 14, Bt = 26;
+        double pw = 360 - L - R, ph = 190 - T - Bt;
+        int n = lbl.Length;
+
+        double max = 0;
+        for (int i = 0; i < n; i++)
+        {
+            double v = 0;
+            foreach (Ser s in ser) { if (stacked) v += s.Data[i]; else v = Math.Max(v, s.Data[i]); }
+            max = Math.Max(max, v);
+        }
+        double top = NiceStep(max / 4) * 4;
+
+        StringBuilder sb = new StringBuilder();
+        GridLines(sb, top, L, T, pw, ph);
+
+        double bw = pw / n;
+        int perGroup = stacked ? 1 : ser.Count;
+        double w = Math.Min(18, bw * 0.8 / perGroup);
+        int every = (int)Math.Ceiling(n / 18.0);
+
+        for (int i = 0; i < n; i++)
+        {
+            double x0 = L + bw * i + bw / 2 - w * perGroup / 2;
+            double acc = 0;
+            for (int j = 0; j < ser.Count; j++)
+            {
+                double v = ser[j].Data[i];
+                double h = ph * v / top;
+                double y = T + ph - h - (stacked ? ph * acc / top : 0);
+                if (stacked) acc += v;
+                if (h > 0)
+                    sb.Append("<rect x=\"" + F(stacked ? x0 : x0 + w * j) + "\" y=\"" + F(y) + "\" width=\"" + F(w) + "\" height=\"" + F(h) + "\" rx=\"2\" fill=\"" + ser[j].Color + "\"/>");
+            }
+            if (i % every == 0)
+                sb.Append("<text x=\"" + F(L + bw * i + bw / 2) + "\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" fill=\"" + Muted + "\">" + lbl[i] + "</text>");
+        }
+
+        if (avg >= 0 && avg <= top)
+        {
+            double y = T + ph - ph * avg / top;
+            sb.Append("<line x1=\"" + F(L) + "\" x2=\"" + F(L + pw) + "\" y1=\"" + F(y) + "\" y2=\"" + F(y) + "\" stroke=\"" + Muted + "\" stroke-dasharray=\"4 3\"/>");
+            sb.Append("<text x=\"" + F(L + pw) + "\" y=\"" + F(y - 4) + "\" text-anchor=\"end\" font-size=\"11\" fill=\"" + Muted + "\">avg " + Num(avg) + "</text>");
+        }
+        return Svg(sb, aria);
+    }
+
+    string[] CustomerLabels() { return res!.Customers.Select(c => "C" + c.Id).ToArray(); }
+    double[] Col(Func<Customer, double> pick) { return res!.Customers.Select(pick).ToArray(); }
+
+    MarkupString WaitChart()
+    {
+        return BarChart(CustomerLabels(), new List<Ser> { new Ser { Color = Orange, Data = Col(c => c.Wait) } }, false,
+            "Wait time for each customer", res!.Report.AvgWait);
+    }
+
+    MarkupString TurnaroundChart()
+    {
+        return BarChart(CustomerLabels(), new List<Ser> {
+            new Ser { Color = Blue, Data = Col(c => c.Service) },
+            new Ser { Color = Orange, Data = Col(c => c.Wait) } }, true,
+            "Turnaround time of each customer split into service time and wait time");
+    }
+
+    MarkupString FlowChart()
+    {
+        return BarChart(CustomerLabels(), new List<Ser> {
+            new Ser { Color = Yellow, Data = Col(c => c.InterArrival) },
+            new Ser { Color = Blue, Data = Col(c => c.Service) } }, false,
+            "Inter-arrival time compared with service time for each customer");
+    }
+
+    MarkupString PriorityChart()
+    {
+        List<PriorityRow> rows = res!.Report.ByPriority;
+        return BarChart(rows.Select(p => "P" + p.Priority).ToArray(), new List<Ser> {
+            new Ser { Color = Orange, Data = rows.Select(p => p.AvgWait).ToArray() },
+            new Ser { Color = Blue, Data = rows.Select(p => p.AvgTurnaround).ToArray() } }, false,
+            "Average wait and turnaround time for each priority level");
+    }
+
+    // step chart: how many customers were waiting at each minute
+    MarkupString QueueChart()
+    {
+        const double L = 36, R = 10, T = 14, Bt = 26;
+        double pw = 360 - L - R, ph = 190 - T - Bt;
+        List<int> q = res!.QueueLengths;
+        int n = q.Count;
+        double step = Math.Ceiling(Math.Max(1, q.Max()) / 4.0);
+        double top = step * 4;
+
+        StringBuilder sb = new StringBuilder();
+        GridLines(sb, top, L, T, pw, ph);
+
+        StringBuilder d = new StringBuilder("M" + F(L) + " " + F(T + ph));
+        for (int i = 0; i < n; i++)
+        {
+            string y = F(T + ph - ph * q[i] / top);
+            d.Append(" L" + F(L + pw * i / n) + " " + y + " L" + F(L + pw * (i + 1) / n) + " " + y);
+        }
+        string line = d.ToString();
+        d.Append(" L" + F(L + pw) + " " + F(T + ph) + " Z");
+        sb.Append("<path d=\"" + d + "\" fill=\"" + Blue + "\" fill-opacity=\"0.12\"/>");
+        sb.Append("<path d=\"" + line + "\" fill=\"none\" stroke=\"" + Blue + "\" stroke-width=\"2\" stroke-linejoin=\"round\"/>");
+
+        for (int k = 0; k <= 4; k++)
+        {
+            int t = (int)Math.Round(n * k / 4.0);
+            sb.Append("<text x=\"" + F(L + pw * t / n) + "\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" fill=\"" + Muted + "\">" + t + "</text>");
+        }
+        return Svg(sb, "Number of customers waiting in the queue over time");
+    }
+
+    string Num(double v) { return v.ToString("F2"); }
+    string Pct(double v) { return (v * 100).ToString("F1") + "%"; }
+}

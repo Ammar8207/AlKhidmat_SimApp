@@ -1,0 +1,1080 @@
+{
+  "1": [
+    {
+      "day": 1,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 0.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 2,
+      "arrival": 15.0,
+      "serviceStart": 16.0,
+      "departure": 16.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 3,
+      "arrival": 19.0,
+      "serviceStart": 19.0,
+      "departure": 33.0,
+      "service": 14.0
+    },
+    {
+      "day": 1,
+      "customer": 4,
+      "arrival": 21.0,
+      "serviceStart": 21.0,
+      "departure": 21.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 5,
+      "arrival": 22.0,
+      "serviceStart": 23.0,
+      "departure": 26.0,
+      "service": 3.0
+    },
+    {
+      "day": 1,
+      "customer": 6,
+      "arrival": 27.0,
+      "serviceStart": 27.0,
+      "departure": 29.0,
+      "service": 2.0
+    },
+    {
+      "day": 1,
+      "customer": 7,
+      "arrival": 32.0,
+      "serviceStart": 33.0,
+      "departure": 37.0,
+      "service": 4.0
+    },
+    {
+      "day": 1,
+      "customer": 8,
+      "arrival": 33.0,
+      "serviceStart": 34.0,
+      "departure": 34.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 9,
+      "arrival": 38.0,
+      "serviceStart": 38.0,
+      "departure": 43.0,
+      "service": 5.0
+    },
+    {
+      "day": 1,
+      "customer": 10,
+      "arrival": 41.0,
+      "serviceStart": 41.0,
+      "departure": 43.0,
+      "service": 2.0
+    },
+    {
+      "day": 1,
+      "customer": 11,
+      "arrival": 43.0,
+      "serviceStart": 48.0,
+      "departure": 55.0,
+      "service": 7.0
+    },
+    {
+      "day": 1,
+      "customer": 12,
+      "arrival": 55.0,
+      "serviceStart": 55.0,
+      "departure": 57.0,
+      "service": 2.0
+    },
+    {
+      "day": 1,
+      "customer": 13,
+      "arrival": 58.0,
+      "serviceStart": 59.0,
+      "departure": 72.0,
+      "service": 13.0
+    },
+    {
+      "day": 2,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 2.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 2,
+      "arrival": 2.0,
+      "serviceStart": 2.0,
+      "departure": 13.0,
+      "service": 11.0
+    },
+    {
+      "day": 2,
+      "customer": 3,
+      "arrival": 12.0,
+      "serviceStart": 13.0,
+      "departure": 16.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 4,
+      "arrival": 16.0,
+      "serviceStart": 17.0,
+      "departure": 24.0,
+      "service": 7.0
+    },
+    {
+      "day": 2,
+      "customer": 5,
+      "arrival": 24.0,
+      "serviceStart": 25.0,
+      "departure": 27.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 6,
+      "arrival": 36.0,
+      "serviceStart": 36.0,
+      "departure": 37.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 7,
+      "arrival": 37.0,
+      "serviceStart": 37.0,
+      "departure": 38.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 8,
+      "arrival": 46.0,
+      "serviceStart": 46.0,
+      "departure": 47.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 9,
+      "arrival": 46.0,
+      "serviceStart": 47.0,
+      "departure": 47.0,
+      "service": 0.0
+    },
+    {
+      "day": 2,
+      "customer": 10,
+      "arrival": 47.0,
+      "serviceStart": 49.0,
+      "departure": 52.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 11,
+      "arrival": 49.0,
+      "serviceStart": 52.0,
+      "departure": 54.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 12,
+      "arrival": 53.0,
+      "serviceStart": 55.0,
+      "departure": 56.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 13,
+      "arrival": 55.0,
+      "serviceStart": 56.0,
+      "departure": 62.0,
+      "service": 6.0
+    },
+    {
+      "day": 2,
+      "customer": 14,
+      "arrival": 64.0,
+      "serviceStart": 64.0,
+      "departure": 67.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 15,
+      "arrival": 76.0,
+      "serviceStart": 76.0,
+      "departure": 77.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 16,
+      "arrival": 77.0,
+      "serviceStart": 77.0,
+      "departure": 81.0,
+      "service": 4.0
+    },
+    {
+      "day": 2,
+      "customer": 17,
+      "arrival": 80.0,
+      "serviceStart": 81.0,
+      "departure": 91.0,
+      "service": 10.0
+    },
+    {
+      "day": 2,
+      "customer": 18,
+      "arrival": 95.0,
+      "serviceStart": 96.0,
+      "departure": 101.0,
+      "service": 5.0
+    },
+    {
+      "day": 2,
+      "customer": 19,
+      "arrival": 96.0,
+      "serviceStart": 101.0,
+      "departure": 103.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 20,
+      "arrival": 98.0,
+      "serviceStart": 103.0,
+      "departure": 107.0,
+      "service": 4.0
+    },
+    {
+      "day": 2,
+      "customer": 21,
+      "arrival": 99.0,
+      "serviceStart": 107.0,
+      "departure": 109.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 22,
+      "arrival": 103.0,
+      "serviceStart": 109.0,
+      "departure": 111.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 23,
+      "arrival": 110.0,
+      "serviceStart": 111.0,
+      "departure": 112.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 24,
+      "arrival": 114.0,
+      "serviceStart": 114.0,
+      "departure": 117.0,
+      "service": 3.0
+    },
+    {
+      "day": 3,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 7.0,
+      "service": 7.0
+    },
+    {
+      "day": 3,
+      "customer": 2,
+      "arrival": 3.0,
+      "serviceStart": 7.0,
+      "departure": 10.0,
+      "service": 3.0
+    },
+    {
+      "day": 3,
+      "customer": 3,
+      "arrival": 9.0,
+      "serviceStart": 9.0,
+      "departure": 12.0,
+      "service": 3.0
+    },
+    {
+      "day": 3,
+      "customer": 4,
+      "arrival": 12.0,
+      "serviceStart": 12.0,
+      "departure": 14.0,
+      "service": 2.0
+    },
+    {
+      "day": 3,
+      "customer": 5,
+      "arrival": 15.0,
+      "serviceStart": 15.0,
+      "departure": 15.0,
+      "service": 0.0
+    },
+    {
+      "day": 3,
+      "customer": 6,
+      "arrival": 17.0,
+      "serviceStart": 18.0,
+      "departure": 27.0,
+      "service": 9.0
+    },
+    {
+      "day": 3,
+      "customer": 7,
+      "arrival": 22.0,
+      "serviceStart": 22.0,
+      "departure": 31.0,
+      "service": 9.0
+    },
+    {
+      "day": 3,
+      "customer": 8,
+      "arrival": 27.0,
+      "serviceStart": 27.0,
+      "departure": 29.0,
+      "service": 2.0
+    },
+    {
+      "day": 3,
+      "customer": 9,
+      "arrival": 41.0,
+      "serviceStart": 41.0,
+      "departure": 43.0,
+      "service": 2.0
+    },
+    {
+      "day": 3,
+      "customer": 10,
+      "arrival": 51.0,
+      "serviceStart": 53.0,
+      "departure": 55.0,
+      "service": 2.0
+    },
+    {
+      "day": 4,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 5.0,
+      "service": 5.0
+    },
+    {
+      "day": 4,
+      "customer": 2,
+      "arrival": 1.0,
+      "serviceStart": 2.0,
+      "departure": 4.0,
+      "service": 2.0
+    },
+    {
+      "day": 4,
+      "customer": 3,
+      "arrival": 12.0,
+      "serviceStart": 13.0,
+      "departure": 15.0,
+      "service": 2.0
+    },
+    {
+      "day": 4,
+      "customer": 4,
+      "arrival": 19.0,
+      "serviceStart": 19.0,
+      "departure": 26.0,
+      "service": 7.0
+    },
+    {
+      "day": 4,
+      "customer": 5,
+      "arrival": 26.0,
+      "serviceStart": 26.0,
+      "departure": 28.0,
+      "service": 2.0
+    },
+    {
+      "day": 4,
+      "customer": 6,
+      "arrival": 37.0,
+      "serviceStart": 37.0,
+      "departure": 41.0,
+      "service": 4.0
+    },
+    {
+      "day": 4,
+      "customer": 7,
+      "arrival": 48.0,
+      "serviceStart": 48.0,
+      "departure": 49.0,
+      "service": 1.0
+    }
+  ],
+  "2": [
+    {
+      "day": 1,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 8.0,
+      "service": 8.0
+    },
+    {
+      "day": 1,
+      "customer": 2,
+      "arrival": 10.0,
+      "serviceStart": 11.0,
+      "departure": 11.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 3,
+      "arrival": 16.0,
+      "serviceStart": 16.0,
+      "departure": 19.0,
+      "service": 3.0
+    },
+    {
+      "day": 1,
+      "customer": 4,
+      "arrival": 18.0,
+      "serviceStart": 18.0,
+      "departure": 19.0,
+      "service": 1.0
+    },
+    {
+      "day": 1,
+      "customer": 5,
+      "arrival": 22.0,
+      "serviceStart": 22.0,
+      "departure": 28.0,
+      "service": 6.0
+    },
+    {
+      "day": 1,
+      "customer": 6,
+      "arrival": 27.0,
+      "serviceStart": 28.0,
+      "departure": 30.0,
+      "service": 2.0
+    },
+    {
+      "day": 1,
+      "customer": 7,
+      "arrival": 27.0,
+      "serviceStart": 30.0,
+      "departure": 31.0,
+      "service": 1.0
+    },
+    {
+      "day": 1,
+      "customer": 8,
+      "arrival": 32.0,
+      "serviceStart": 32.0,
+      "departure": 36.0,
+      "service": 4.0
+    },
+    {
+      "day": 1,
+      "customer": 9,
+      "arrival": 34.0,
+      "serviceStart": 35.0,
+      "departure": 38.0,
+      "service": 3.0
+    },
+    {
+      "day": 1,
+      "customer": 10,
+      "arrival": 37.0,
+      "serviceStart": 38.0,
+      "departure": 47.0,
+      "service": 9.0
+    },
+    {
+      "day": 1,
+      "customer": 11,
+      "arrival": 38.0,
+      "serviceStart": 40.0,
+      "departure": 43.0,
+      "service": 3.0
+    },
+    {
+      "day": 1,
+      "customer": 12,
+      "arrival": 48.0,
+      "serviceStart": 49.0,
+      "departure": 51.0,
+      "service": 2.0
+    },
+    {
+      "day": 1,
+      "customer": 13,
+      "arrival": 52.0,
+      "serviceStart": 52.0,
+      "departure": 60.0,
+      "service": 8.0
+    },
+    {
+      "day": 2,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 1.0,
+      "departure": 1.0,
+      "service": 0.0
+    },
+    {
+      "day": 2,
+      "customer": 2,
+      "arrival": 3.0,
+      "serviceStart": 3.0,
+      "departure": 4.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 3,
+      "arrival": 4.0,
+      "serviceStart": 5.0,
+      "departure": 9.0,
+      "service": 4.0
+    },
+    {
+      "day": 2,
+      "customer": 4,
+      "arrival": 11.0,
+      "serviceStart": 11.0,
+      "departure": 17.0,
+      "service": 6.0
+    },
+    {
+      "day": 2,
+      "customer": 5,
+      "arrival": 16.0,
+      "serviceStart": 17.0,
+      "departure": 18.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 6,
+      "arrival": 21.0,
+      "serviceStart": 23.0,
+      "departure": 26.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 7,
+      "arrival": 22.0,
+      "serviceStart": 27.0,
+      "departure": 35.0,
+      "service": 8.0
+    },
+    {
+      "day": 2,
+      "customer": 8,
+      "arrival": 35.0,
+      "serviceStart": 35.0,
+      "departure": 36.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 9,
+      "arrival": 37.0,
+      "serviceStart": 37.0,
+      "departure": 39.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 10,
+      "arrival": 37.0,
+      "serviceStart": 41.0,
+      "departure": 46.0,
+      "service": 5.0
+    },
+    {
+      "day": 2,
+      "customer": 11,
+      "arrival": 45.0,
+      "serviceStart": 46.0,
+      "departure": 49.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 12,
+      "arrival": 47.0,
+      "serviceStart": 49.0,
+      "departure": 51.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 13,
+      "arrival": 49.0,
+      "serviceStart": 51.0,
+      "departure": 54.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 14,
+      "arrival": 51.0,
+      "serviceStart": 54.0,
+      "departure": 56.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 15,
+      "arrival": 63.0,
+      "serviceStart": 63.0,
+      "departure": 70.0,
+      "service": 7.0
+    },
+    {
+      "day": 2,
+      "customer": 16,
+      "arrival": 71.0,
+      "serviceStart": 71.0,
+      "departure": 80.0,
+      "service": 9.0
+    },
+    {
+      "day": 2,
+      "customer": 17,
+      "arrival": 76.0,
+      "serviceStart": 80.0,
+      "departure": 83.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 18,
+      "arrival": 81.0,
+      "serviceStart": 83.0,
+      "departure": 85.0,
+      "service": 2.0
+    },
+    {
+      "day": 2,
+      "customer": 19,
+      "arrival": 85.0,
+      "serviceStart": 85.0,
+      "departure": 92.0,
+      "service": 7.0
+    },
+    {
+      "day": 2,
+      "customer": 20,
+      "arrival": 89.0,
+      "serviceStart": 92.0,
+      "departure": 97.0,
+      "service": 5.0
+    },
+    {
+      "day": 2,
+      "customer": 21,
+      "arrival": 90.0,
+      "serviceStart": 97.0,
+      "departure": 100.0,
+      "service": 3.0
+    },
+    {
+      "day": 2,
+      "customer": 22,
+      "arrival": 94.0,
+      "serviceStart": 100.0,
+      "departure": 101.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 23,
+      "arrival": 107.0,
+      "serviceStart": 107.0,
+      "departure": 109.0,
+      "service": 2.0
+    },
+    {
+      "day": 3,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 0.0,
+      "service": 0.0
+    },
+    {
+      "day": 3,
+      "customer": 2,
+      "arrival": 5.0,
+      "serviceStart": 5.0,
+      "departure": 5.0,
+      "service": 0.0
+    },
+    {
+      "day": 3,
+      "customer": 3,
+      "arrival": 6.0,
+      "serviceStart": 7.0,
+      "departure": 10.0,
+      "service": 3.0
+    },
+    {
+      "day": 3,
+      "customer": 4,
+      "arrival": 10.0,
+      "serviceStart": 11.0,
+      "departure": 14.0,
+      "service": 3.0
+    },
+    {
+      "day": 3,
+      "customer": 5,
+      "arrival": 14.0,
+      "serviceStart": 15.0,
+      "departure": 17.0,
+      "service": 2.0
+    },
+    {
+      "day": 3,
+      "customer": 6,
+      "arrival": 18.0,
+      "serviceStart": 18.0,
+      "departure": 21.0,
+      "service": 3.0
+    },
+    {
+      "day": 3,
+      "customer": 7,
+      "arrival": 21.0,
+      "serviceStart": 21.0,
+      "departure": 21.0,
+      "service": 0.0
+    },
+    {
+      "day": 3,
+      "customer": 8,
+      "arrival": 37.0,
+      "serviceStart": 37.0,
+      "departure": 38.0,
+      "service": 1.0
+    },
+    {
+      "day": 3,
+      "customer": 9,
+      "arrival": 48.0,
+      "serviceStart": 48.0,
+      "departure": 48.0,
+      "service": 0.0
+    },
+    {
+      "day": 4,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 2.0,
+      "departure": 2.0,
+      "service": 0.0
+    },
+    {
+      "day": 4,
+      "customer": 2,
+      "arrival": 3.0,
+      "serviceStart": 3.0,
+      "departure": 4.0,
+      "service": 1.0
+    },
+    {
+      "day": 4,
+      "customer": 3,
+      "arrival": 11.0,
+      "serviceStart": 14.0,
+      "departure": 16.0,
+      "service": 2.0
+    },
+    {
+      "day": 4,
+      "customer": 4,
+      "arrival": 20.0,
+      "serviceStart": 20.0,
+      "departure": 23.0,
+      "service": 3.0
+    },
+    {
+      "day": 4,
+      "customer": 5,
+      "arrival": 29.0,
+      "serviceStart": 29.0,
+      "departure": 37.0,
+      "service": 8.0
+    },
+    {
+      "day": 4,
+      "customer": 6,
+      "arrival": 41.0,
+      "serviceStart": 41.0,
+      "departure": 42.0,
+      "service": 1.0
+    }
+  ],
+  "3": [
+    {
+      "day": 1,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 2.0,
+      "service": 2.0
+    },
+    {
+      "day": 1,
+      "customer": 2,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 2.0,
+      "service": 2.0
+    },
+    {
+      "day": 1,
+      "customer": 3,
+      "arrival": 4.0,
+      "serviceStart": 5.0,
+      "departure": 9.0,
+      "service": 4.0
+    },
+    {
+      "day": 1,
+      "customer": 4,
+      "arrival": 4.0,
+      "serviceStart": 5.0,
+      "departure": 9.0,
+      "service": 4.0
+    },
+    {
+      "day": 1,
+      "customer": 5,
+      "arrival": 12.0,
+      "serviceStart": 12.0,
+      "departure": 15.0,
+      "service": 3.0
+    },
+    {
+      "day": 1,
+      "customer": 6,
+      "arrival": 31.0,
+      "serviceStart": 32.0,
+      "departure": 32.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 7,
+      "arrival": 33.0,
+      "serviceStart": 33.0,
+      "departure": 34.0,
+      "service": 1.0
+    },
+    {
+      "day": 1,
+      "customer": 8,
+      "arrival": 33.0,
+      "serviceStart": 34.0,
+      "departure": 34.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 9,
+      "arrival": 33.0,
+      "serviceStart": 34.0,
+      "departure": 34.0,
+      "service": 0.0
+    },
+    {
+      "day": 1,
+      "customer": 10,
+      "arrival": 36.0,
+      "serviceStart": 37.0,
+      "departure": 37.0,
+      "service": 0.0
+    },
+    {
+      "day": 2,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 1.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 2,
+      "arrival": 3.0,
+      "serviceStart": 3.0,
+      "departure": 4.0,
+      "service": 1.0
+    },
+    {
+      "day": 2,
+      "customer": 3,
+      "arrival": 14.0,
+      "serviceStart": 14.0,
+      "departure": 25.0,
+      "service": 11.0
+    },
+    {
+      "day": 2,
+      "customer": 4,
+      "arrival": 74.0,
+      "serviceStart": 74.0,
+      "departure": 80.0,
+      "service": 6.0
+    },
+    {
+      "day": 2,
+      "customer": 5,
+      "arrival": 93.0,
+      "serviceStart": 93.0,
+      "departure": 102.0,
+      "service": 9.0
+    },
+    {
+      "day": 2,
+      "customer": 6,
+      "arrival": 96.0,
+      "serviceStart": 102.0,
+      "departure": 107.0,
+      "service": 5.0
+    },
+    {
+      "day": 2,
+      "customer": 7,
+      "arrival": 113.0,
+      "serviceStart": 113.0,
+      "departure": 120.0,
+      "service": 7.0
+    },
+    {
+      "day": 3,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 9.0,
+      "service": 9.0
+    },
+    {
+      "day": 3,
+      "customer": 2,
+      "arrival": 6.0,
+      "serviceStart": 6.0,
+      "departure": 6.0,
+      "service": 0.0
+    },
+    {
+      "day": 3,
+      "customer": 3,
+      "arrival": 9.0,
+      "serviceStart": 11.0,
+      "departure": 16.0,
+      "service": 5.0
+    },
+    {
+      "day": 3,
+      "customer": 4,
+      "arrival": 14.0,
+      "serviceStart": 16.0,
+      "departure": 21.0,
+      "service": 5.0
+    },
+    {
+      "day": 3,
+      "customer": 5,
+      "arrival": 22.0,
+      "serviceStart": 22.0,
+      "departure": 23.0,
+      "service": 1.0
+    },
+    {
+      "day": 3,
+      "customer": 6,
+      "arrival": 22.0,
+      "serviceStart": 23.0,
+      "departure": 27.0,
+      "service": 4.0
+    },
+    {
+      "day": 3,
+      "customer": 7,
+      "arrival": 27.0,
+      "serviceStart": 27.0,
+      "departure": 47.0,
+      "service": 20.0
+    },
+    {
+      "day": 3,
+      "customer": 8,
+      "arrival": 35.0,
+      "serviceStart": 47.0,
+      "departure": 52.0,
+      "service": 5.0
+    },
+    {
+      "day": 3,
+      "customer": 9,
+      "arrival": 53.0,
+      "serviceStart": 53.0,
+      "departure": 55.0,
+      "service": 2.0
+    },
+    {
+      "day": 4,
+      "customer": 1,
+      "arrival": 0.0,
+      "serviceStart": 0.0,
+      "departure": 2.0,
+      "service": 2.0
+    },
+    {
+      "day": 4,
+      "customer": 2,
+      "arrival": 6.0,
+      "serviceStart": 10.0,
+      "departure": 13.0,
+      "service": 3.0
+    },
+    {
+      "day": 4,
+      "customer": 3,
+      "arrival": 32.0,
+      "serviceStart": 33.0,
+      "departure": 37.0,
+      "service": 4.0
+    }
+  ]
+}

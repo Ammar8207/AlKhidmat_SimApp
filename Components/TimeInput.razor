@@ -1,0 +1,43 @@
+@* Rate / Average toggle + a number + a unit (used for arrivals and service) *@
+@if (AllowRate)
+{
+    <div class="seg">
+        <button type="button" class="@(Mode == InputMode.Rate ? "on" : "")" @onclick="() => SetMode(InputMode.Rate)">Rate</button>
+        <button type="button" class="@(Mode == InputMode.Average ? "on" : "")" @onclick="() => SetMode(InputMode.Average)">Average</button>
+    </div>
+}
+<label>@(Eff == InputMode.Rate ? RateLabel : AverageLabel)
+    <div class="inl">
+        @if (ShowValue)
+        {
+            <input type="number" step="any" min="0" @bind:get="Value" @bind:set="SetValue" />
+        }
+        <select @bind:get="Unit" @bind:set="SetUnit">
+            @foreach (TimeUnit u in Enum.GetValues<TimeUnit>())
+            {
+                <option value="@u">@(Eff == InputMode.Rate ? Units.Per(u) : Units.Plural(u))</option>
+            }
+        </select>
+    </div>
+</label>
+
+@code {
+    [Parameter] public InputMode Mode { get; set; }
+    [Parameter] public EventCallback<InputMode> ModeChanged { get; set; }
+    [Parameter] public double Value { get; set; }
+    [Parameter] public EventCallback<double> ValueChanged { get; set; }
+    [Parameter] public TimeUnit Unit { get; set; }
+    [Parameter] public EventCallback<TimeUnit> UnitChanged { get; set; }
+    [Parameter] public string RateLabel { get; set; } = "Rate";
+    [Parameter] public string AverageLabel { get; set; } = "Average time";
+
+    // ShowValue = false: only the Rate/Average toggle and the unit (the values are typed in a list elsewhere)
+    // AllowRate = false: only times can be typed (no Rate button)
+    [Parameter] public bool ShowValue { get; set; } = true;
+    [Parameter] public bool AllowRate { get; set; } = true;
+    InputMode Eff => AllowRate ? Mode : InputMode.Average;
+
+    Task SetMode(InputMode m) { return ModeChanged.InvokeAsync(m); }
+    Task SetValue(double v) { return ValueChanged.InvokeAsync(v); }
+    Task SetUnit(TimeUnit u) { return UnitChanged.InvokeAsync(u); }
+}

@@ -1,0 +1,140 @@
+@namespace SimApp
+@if (ShowDistribution)
+{
+    <div class="field">
+        <label>Distribution</label>
+        <select @bind="Value.Distribution">
+            @if (IncludeExponential)
+            {
+                <option value="@Dist.Exponential">Exponential</option>
+            }
+            <option value="@Dist.Uniform">Uniform</option>
+            <option value="@Dist.Normal">Normal</option>
+            <option value="@Dist.Gamma">Gamma</option>
+        </select>
+    </div>
+}
+
+@if (Value.Distribution == Dist.Uniform)
+{
+    <div class="field">
+        <label>Minimum</label>
+        <div class="join">
+            <input type="number" min="0" step="any" @bind="Value.Min" />
+            <select @bind="Value.UnitMinutes">
+                <option value="@(1.0/60)">seconds</option><option value="1">minutes</option>
+                <option value="60">hours</option><option value="1440">days</option>
+            </select>
+        </div>
+    </div>
+    <div class="field">
+        <label>Maximum</label>
+        <div class="join">
+            <input type="number" min="0" step="any" @bind="Value.Max" />
+            <select @bind="Value.UnitMinutes">
+                <option value="@(1.0/60)">seconds</option><option value="1">minutes</option>
+                <option value="60">hours</option><option value="1440">days</option>
+            </select>
+        </div>
+    </div>
+}
+else if (Value.Distribution == Dist.Normal)
+{
+    <div class="field">
+        <label>Mean</label>
+        <div class="join">
+            <input type="number" min="0" step="any" @bind="Value.Value" />
+            <select @bind="Value.UnitMinutes">
+                <option value="@(1.0/60)">seconds</option><option value="1">minutes</option>
+                <option value="60">hours</option><option value="1440">days</option>
+            </select>
+        </div>
+    </div>
+    <div class="field">
+        <label>Variance (σ²)</label>
+        <div class="join">
+            <input type="number" min="0" step="any" @bind="Value.VarianceValue" />
+            <select @bind="Value.VarUnitMinutes">
+                <option value="@(1.0/60)">seconds²</option><option value="1">minutes²</option>
+                <option value="60">hours²</option><option value="1440">days²</option>
+            </select>
+        </div>
+    </div>
+}
+else if (Value.Distribution == Dist.Gamma)
+{
+    <div class="field">
+        <label>Shape (k)</label>
+        <input type="number" min="0" step="any" @bind="Value.Shape" />
+    </div>
+    <div class="seg">
+        <button type="button" class="@(Value.IsRate ? "on" : "")" @onclick="() => Value.IsRate = true">Rate</button>
+        <button type="button" class="@(!Value.IsRate ? "on" : "")" @onclick="() => Value.IsRate = false">Scale</button>
+    </div>
+    <div class="field">
+        <label>@(Value.IsRate ? $"{RateLabel} (rate)" : "Scale")</label>
+        <div class="join">
+            <input type="number" min="0" step="any" @bind="Value.Value" />
+            <select @bind="Value.UnitMinutes">
+                @if (Value.IsRate)
+                {
+                    <option value="@(1.0/60)">per second</option><option value="1">per minute</option>
+                    <option value="60">per hour</option><option value="1440">per day</option>
+                }
+                else
+                {
+                    <option value="@(1.0/60)">seconds</option><option value="1">minutes</option>
+                    <option value="60">hours</option><option value="1440">days</option>
+                }
+            </select>
+        </div>
+    </div>
+}
+else
+{
+    <div class="seg">
+        <button type="button" class="@(Value.IsRate ? "on" : "")" @onclick="() => Value.IsRate = true">Rate</button>
+        <button type="button" class="@(!Value.IsRate ? "on" : "")" @onclick="() => Value.IsRate = false">Average</button>
+    </div>
+
+    <div class="field">
+        <label>@(Value.IsRate ? RateLabel : AvgLabel)</label>
+        <div class="join">
+            <input type="number" min="0" step="any" @bind="Value.Value" />
+            <select @bind="Value.UnitMinutes">
+                @if (Value.IsRate)
+                {
+                    <option value="@(1.0/60)">per second</option><option value="1">per minute</option>
+                    <option value="60">per hour</option><option value="1440">per day</option>
+                }
+                else
+                {
+                    <option value="@(1.0/60)">seconds</option><option value="1">minutes</option>
+                    <option value="60">hours</option><option value="1440">days</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (Value.Distribution == Dist.General)
+    {
+        <div class="field">
+            <label>Variance (σ²)</label>
+            <div class="join">
+                <input type="number" min="0" step="any" @bind="Value.VarianceValue" />
+                <select @bind="Value.VarUnitMinutes">
+                    <option value="@(1.0/60)">seconds²</option><option value="1">minutes²</option>
+                    <option value="60">hours²</option><option value="1440">days²</option>
+                </select>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public Side Value { get; set; } = new();
+    [Parameter] public bool ShowDistribution { get; set; }
+    [Parameter] public bool IncludeExponential { get; set; } = true;
+    [Parameter] public string RateLabel { get; set; } = "Rate";
+    [Parameter] public string AvgLabel { get; set; } = "Average time";
+}

@@ -1,0 +1,90 @@
+@page "/pharmacy"
+@rendermode InteractiveServer
+@using System.Text.Json
+@using System.Linq
+@inject IWebHostEnvironment Environment
+<PageTitle>Al-Khidmat Pharmacy Queue</PageTitle>
+
+<main class="pharmacy-main">
+    <div class="page-heading">
+        <div><div class="eyebrow">REAL-WORLD CASE STUDY</div><h1>Al-Khidmat Pharmacy Queue</h1><p class="sub">Observed arrivals and service records for the pharmacy counters.</p></div>
+        <span class="status-pill">STATIC DATASET</span>
+    </div>
+    <div class="pharmacy-banner">
+        <img src="images/pharmacy.png" alt="Al-Khidmat Pharmacy interior" />
+        <div><span>PHARMACY OPERATIONS</span><h2>Three counters. One service environment.</h2><p>Counter 1 · Counter 2 · Counter 3</p></div>
+    </div>
+    @if (loadingError is not null)
+    {
+        <div class="card err">Unable to load the included pharmacy dataset: @loadingError</div>
+    }
+    else if (records.Count == 0)
+    {
+        <div class="card">Loading pharmacy observations…</div>
+    }
+    else
+    {
+        <div class="pharmacy-stats">
+            <div class="stat-card"><span>Recorded customers</span><strong>@records.Count</strong><small>Across all three counters</small></div>
+            <div class="stat-card"><span>Mean recorded service</span><strong>@MeanService.ToString("F2") <em>min</em></strong><small>Observed service durations</small></div>
+            <div class="stat-card"><span>Mean recorded waiting</span><strong>@MeanWait.ToString("F2") <em>min</em></strong><small>Service start − arrival</small></div>
+        </div>
+        <section class="card">
+            <div class="section-title-row"><div><h2>System configuration</h2><p class="hint">The operating rules supplied for this case study.</p></div></div>
+            <div class="config-grid">
+                <div><span>Servers</span><b>3</b><small>Counter 1, Counter 2, Counter 3</small></div>
+                <div><span>Queue discipline</span><b>FIFO</b><small>First in, first out</small></div>
+                <div><span>Priority</span><b>None</b><small>All customers treated equally</small></div>
+                <div><span>Time unit</span><b>Minutes</b><small>All recorded time values</small></div>
+                <div><span>Arrival assumption</span><b>Poisson / Exponential gaps</b><small>Checked against workbook test</small></div>
+                <div><span>Service assumption</span><b>Empirical observations</b><small>Use actual service durations; exponential not presumed</small></div>
+            </div>
+        </section>
+        <section class="card">
+            <div class="section-title-row"><div><h2>Counter performance</h2><p class="hint">Descriptive statistics calculated from the recorded observations.</p></div></div>
+            <div class="counter-grid">
+                @foreach (var counter in CounterSummaries)
+                {
+                    <div class="counter-card"><div class="counter-head"><span class="counter-dot c-@counter.Number"></span><b>@counter.Name</b><span class="counter-count">@counter.Count customers</span></div>
+                        <div class="counter-metrics"><div><span>Mean service</span><b>@counter.MeanService.ToString("F2") min</b></div><div><span>Mean waiting</span><b>@counter.MeanWait.ToString("F2") min</b></div><div><span>Mean time in system</span><b>@counter.MeanSystem.ToString("F2") min</b></div><div><span>Max recorded wait</span><b>@counter.MaxWait.ToString("F2") min</b></div></div>
+                    </div>
+                }
+            </div>
+        </section>
+        <section class="card">
+            <div class="section-title-row"><div><h2>Arrival distribution check</h2><p class="hint">Values transcribed from Sheet2 of the supplied Chi-square.xlsx workbook.</p></div><span class="status-pill neutral">α = 0.05</span></div>
+            <div class="test-result"><div><span>Chi-square statistic</span><strong>2.2673</strong></div><div><span>Degrees of freedom</span><strong>2</strong></div><div><span>Critical value</span><strong>5.9915</strong></div><div><span>Workbook λ estimate</span><strong>0.1780 / min</strong></div></div>
+            <p class="test-conclusion"><b>Workbook decision:</b> 2.2673 is below 5.9915, so the null hypothesis is not rejected at the 5% level. The grouped test is consistent with exponential interarrival times (and therefore a Poisson arrival-process assumption), but it does not prove the model.</p>
+            <p class="hint">The workbook reports 134 interarrival observations, mean 5.6194 minutes, and 4 grouped bins. A fresh goodness-of-fit test should use appropriately combined tail bins with adequate expected frequencies.</p>
+        </section>
+        <section class="card">
+            <div class="section-title-row"><div><h2>Observed customer records</h2><p class="hint">Select a counter to inspect the static data.</p></div></div>
+            <div class="filter-row"><label>Counter<select @bind="selectedCounter"><option value="1">Counter 1</option><option value="2">Counter 2</option><option value="3">Counter 3</option></select></label></div>
+            <div class="table-scroll"><table><thead><tr><th>Customer</th><th>Arrival (min)</th><th>Service start (min)</th><th>Departure (min)</th><th>Service (min)</th><th>Wait (min)</th></tr></thead><tbody>
+                @foreach (var item in FilteredRecords)
+                { <tr><td>@item.Customer</td><td>@item.Arrival.ToString("F0")</td><td>@item.ServiceStart.ToString("F0")</td><td>@item.Departure.ToString("F0")</td><td>@item.Service.ToString("F0")</td><td>@item.Wait.ToString("F0")</td></tr> }
+            </tbody></table></div>
+            <p class="hint">@FilteredRecords.Count() records shown. Times are elapsed minutes from each day's observation start, as recorded in the spreadsheet.</p>
+        </section>
+        <section class="card note-card"><h2>Data interpretation note</h2><p>The spreadsheet records customers separately by counter. This module preserves those counter assignments and the observed arrival, service-start, departure and service-time values. It does not re-route customers between counters or fabricate a single pooled FIFO line. Queueing measures shown above are descriptive statistics of the observed records, not theoretical M/M/3 predictions.</p></section>
+    }
+</main>
+
+@code {
+    private Dictionary<string, List<PharmacyObservation>> dataset = new();
+    private string selectedCounter = "1";
+    private string? loadingError;
+    private List<PharmacyObservation> records => dataset.Values.SelectMany(x => x).ToList();
+    private IEnumerable<PharmacyObservation> FilteredRecords => dataset.TryGetValue(selectedCounter, out var rows) ? rows.OrderBy(x => x.Day).ThenBy(x => x.Customer) : Enumerable.Empty<PharmacyObservation>();
+    private double MeanService => records.Count == 0 ? 0 : records.Average(x => x.Service);
+    private double MeanWait => records.Count == 0 ? 0 : records.Average(x => x.Wait);
+    private IEnumerable<CounterSummary> CounterSummaries => new[] { ("1", "Counter 1"), ("2", "Counter 2"), ("3", "Counter 3") }.Select(x => { var rows = dataset.GetValueOrDefault(x.Item1) ?? new(); return new CounterSummary(x.Item1, x.Item2, rows.Count, Avg(rows, r => r.Service), Avg(rows, r => r.Wait), Avg(rows, r => r.Departure - r.Arrival), rows.Count == 0 ? 0 : rows.Max(r => r.Wait)); });
+    private static double Avg(List<PharmacyObservation> rows, Func<PharmacyObservation, double> selector) => rows.Count == 0 ? 0 : rows.Average(selector);
+    protected override void OnInitialized()
+    {
+        try { var path = Path.Combine(Environment.WebRootPath, "data", "pharmacy-observations.json"); dataset = JsonSerializer.Deserialize<Dictionary<string, List<PharmacyObservation>>>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new(); }
+        catch (Exception ex) { loadingError = ex.Message; }
+    }
+    public sealed class PharmacyObservation { public int Day { get; set; } public int Customer { get; set; } public double Arrival { get; set; } public double ServiceStart { get; set; } public double Departure { get; set; } public double Service { get; set; } public double Wait => Math.Max(0, ServiceStart - Arrival); }
+    private sealed record CounterSummary(string Number, string Name, int Count, double MeanService, double MeanWait, double MeanSystem, double MaxWait);
+}

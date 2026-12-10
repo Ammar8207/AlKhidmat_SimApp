@@ -1,0 +1,122 @@
+@page "/calculator"
+@rendermode InteractiveServer
+@using SimApp
+
+<PageTitle>Queue Calculator | Al-Khidmat SimApp</PageTitle>
+<main>
+<h1>Queue Calculator</h1>
+
+<div class="card"><h2>1 · Model</h2>
+    <div class="row">
+        <label>Model
+            <select @bind="model" @bind:after="ModelChanged">
+                <option value="@Model.MM1">M/M/c</option>
+                <option value="@Model.MG1">M/G/c</option>
+                <option value="@Model.GG1">G/G/c</option>
+            </select>
+        </label>
+        <label>Number of Servers
+            <input id="servers" type="number" min="1" step="1" @bind="serverCount" />
+        </label>
+    </div>
+</div>
+
+<div class="card"><h2>2 · Arrivals</h2>
+    <SideInput Value="a" ShowDistribution="@(model == Model.GG1)" IncludeExponential="false" RateLabel="Arrival rate" AvgLabel="Average time between arrivals" /></div>
+
+<div class="card"><h2>3 · Service</h2>
+    <SideInput Value="s" ShowDistribution="@(model != Model.MM1)" IncludeExponential="false" RateLabel="Service rate" AvgLabel="Average service time" /></div>
+
+<div class="card"><button class="go" @onclick="Calc">Calculate</button></div>
+
+@if (error != null) { <div class="card err">@error</div> }
+@if (r != null)
+{
+    <div class="card"><h2>Results · @r.ActualModel</h2>
+        <div class="field"><label>Show Wq and W in</label>
+            <select @bind="unit"><option value="@(1.0/60)">Seconds</option><option value="1">Minutes</option><option value="60">Hours</option></select></div>
+        <div class="grid">
+            <div class="m"><span>ρ (utilisation per server)</span><b>@r.Rho.ToString("F4")</b></div>
+            <div class="m"><span>Idle per server</span><b>@((r.Idle * 100).ToString("F2"))%</b></div>
+            <div class="m"><span>Lq (in queue)</span><b>@(r.Lq?.ToString("F4") ?? "N/A")</b></div>
+            <div class="m"><span>L (in system)</span><b>@(r.L?.ToString("F4") ?? "N/A")</b></div>
+            <div class="m"><span>Wq (wait in queue)</span><b>@((r.WqMin / unit)?.ToString("F4") ?? "N/A")</b></div>
+            <div class="m"><span>W (wait in system)</span><b>@((r.WMin / unit)?.ToString("F4") ?? "N/A")</b></div>
+            @if (r.PWait.HasValue && r.P0.HasValue)
+            {
+                <div class="m"><span>P(wait)</span><b>@r.PWait.Value.ToString("P2")</b></div>
+                <div class="m"><span>P0 (all servers idle)</span><b>@r.P0.Value.ToString("P2")</b></div>
+            }
+        </div>
+        @if (r.Warning != null)
+        {
+            <p class="err">@r.Warning</p>
+        }
+        <p class="field">@r.MethodDescription</p>
+    </div>
+}
+</main>
+
+@code {
+    Model model = Model.MM1;
+    Side a = new() { Value = 4, Distribution = Dist.Exponential };
+    Side s = new() { Value = 6, Distribution = Dist.Exponential };
+    Result? r;
+    string? error;
+    string serverCount = "1";
+    double unit = 1;
+
+    void ModelChanged()
+    {
+        if (model == Model.MM1)
+        {
+            a.Distribution = Dist.Exponential;
+            s.Distribution = Dist.Exponential;
+        }
+        else if (model == Model.MG1)
+        {
+            a.Distribution = Dist.Exponential;
+            if (s.Distribution == Dist.Exponential)
+                s.Distribution = Dist.Uniform;
+        }
+        else
+        {
+            if (a.Distribution == Dist.Exponential)
+                a.Distribution = Dist.Uniform;
+            if (s.Distribution == Dist.Exponential)
+                s.Distribution = Dist.Uniform;
+        }
+    }
+
+    void Calc()
+    {
+        if (!int.TryParse(serverCount, out int servers) || servers < 1)
+        {
+            r = null;
+            error = "Number of servers must be a positive integer.";
+            return;
+        }
+
+        if (model == Model.MM1)
+        {
+            a.Distribution = Dist.Exponential;
+            s.Distribution = Dist.Exponential;
+        }
+        else if (model == Model.MG1)
+        {
+            a.Distribution = Dist.Exponential;
+            if (s.Distribution == Dist.Exponential)
+                s.Distribution = Dist.Uniform;
+        }
+        else
+        {
+            if (a.Distribution == Dist.Exponential)
+                a.Distribution = Dist.Uniform;
+            if (s.Distribution == Dist.Exponential)
+                s.Distribution = Dist.Uniform;
+        }
+
+        try { r = QueueModel.Solve(model, a, s, servers); error = null; }
+        catch (Exception ex) { r = null; error = ex.Message; }
+    }
+}
