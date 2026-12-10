@@ -1,8 +1,7 @@
 @page "/pharmacy"
-@rendermode InteractiveServer
 @using System.Text.Json
 @using System.Linq
-@inject IWebHostEnvironment Environment
+@inject HttpClient Http
 <PageTitle>Al-Khidmat Pharmacy Queue</PageTitle>
 
 <main class="pharmacy-main">
@@ -80,10 +79,17 @@
     private double MeanWait => records.Count == 0 ? 0 : records.Average(x => x.Wait);
     private IEnumerable<CounterSummary> CounterSummaries => new[] { ("1", "Counter 1"), ("2", "Counter 2"), ("3", "Counter 3") }.Select(x => { var rows = dataset.GetValueOrDefault(x.Item1) ?? new(); return new CounterSummary(x.Item1, x.Item2, rows.Count, Avg(rows, r => r.Service), Avg(rows, r => r.Wait), Avg(rows, r => r.Departure - r.Arrival), rows.Count == 0 ? 0 : rows.Max(r => r.Wait)); });
     private static double Avg(List<PharmacyObservation> rows, Func<PharmacyObservation, double> selector) => rows.Count == 0 ? 0 : rows.Average(selector);
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        try { var path = Path.Combine(Environment.WebRootPath, "data", "pharmacy-observations.json"); dataset = JsonSerializer.Deserialize<Dictionary<string, List<PharmacyObservation>>>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new(); }
-        catch (Exception ex) { loadingError = ex.Message; }
+        try
+        {
+            dataset = await Http.GetFromJsonAsync<Dictionary<string, List<PharmacyObservation>>>("data/pharmacy-observations.json")
+                ?? throw new InvalidDataException("The pharmacy dataset was empty.");
+        }
+        catch (Exception ex)
+        {
+            loadingError = ex.Message;
+        }
     }
     public sealed class PharmacyObservation { public int Day { get; set; } public int Customer { get; set; } public double Arrival { get; set; } public double ServiceStart { get; set; } public double Departure { get; set; } public double Service { get; set; } public double Wait => Math.Max(0, ServiceStart - Arrival); }
     private sealed record CounterSummary(string Number, string Name, int Count, double MeanService, double MeanWait, double MeanSystem, double MaxWait);

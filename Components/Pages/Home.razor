@@ -1,5 +1,4 @@
 @page "/simulator"
-@rendermode InteractiveServer
 @using System.Text
 @using System.Globalization
 
@@ -184,8 +183,7 @@
                 <th>Start</th><th>End</th><th>Turnaround</th><th>Wait</th><th>Response</th>
             </tr></thead>
             <tbody>
-            @foreach (Customer c in res.Customers)
-            {
+            <Virtualize Items="res.Customers" Context="c" ItemSize="30" SpacerElement="tr">
                 <tr>
                     <td>@("C" + c.Id)</td>
                     @if (res.UsePriority) { <td>@c.Priority</td> }
@@ -193,7 +191,7 @@
                     <td>@c.Service</td>
                     <td>@c.Start</td><td>@c.End</td><td>@c.Turnaround</td><td>@c.Wait</td><td>@c.Response</td>
                 </tr>
-            }
+            </Virtualize>
             </tbody>
         </table></div>
         <p class="hint">Turnaround = End − Arrival. Wait = Turnaround − Service. Response = first Start − Arrival.</p>
@@ -259,14 +257,13 @@
                 <th>Random (service)</th>
             </tr></thead>
             <tbody>
-            @foreach (Customer c in res.Customers)
-            {
+            <Virtualize Items="res.Customers" Context="c" ItemSize="30" SpacerElement="tr">
                 <tr>
                     <td>@("C" + c.Id)</td>
                     <td>@(c.RandomArrival > 0 ? c.RandomArrival.ToString("F4") : "-")</td>
                     <td>@(c.RandomService > 0 ? c.RandomService.ToString("F4") : "-")</td>
                 </tr>
-            }
+            </Virtualize>
             </tbody>
         </table></div>
         <p class="hint">The first customer has no arrival random number when they arrive at time 0.</p>

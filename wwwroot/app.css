@@ -17,7 +17,7 @@ input[type=checkbox]{padding:0}
 .hint{font-size:12px;color:var(--mu);margin:6px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .m{border:1px solid var(--bd);border-radius:10px;padding:10px}.m b{display:block;font-size:20px}.m span{font-size:12px;color:var(--mu)}
-.scroll{overflow-x:auto}
+.scroll{max-height:480px;overflow:auto}
 table{border-collapse:collapse;font-size:13px;width:100%}
 th,td{border:1px solid var(--bd);padding:4px 8px;text-align:center;white-space:nowrap}
 th{background:var(--bg)}
@@ -97,6 +97,9 @@ h1{color:var(--navy);letter-spacing:-.035em}h2{color:#526875}.card{box-shadow:0 
 .credits-main .credit-member{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;border:1px solid var(--bd);border-radius:10px}
 .credits-main .credit-member>span{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;background:#e5f4ed;color:var(--ac);font-size:11px;font-weight:750}
 .credits-main .credit-member>div{min-width:0}
+#blazor-error-ui{background:var(--er);bottom:0;box-shadow:0 -1px 2px rgba(0,0,0,.2);display:none;left:0;padding:10px 16px;position:fixed;width:100%;z-index:1000}
+#blazor-error-ui .dismiss{cursor:pointer;position:absolute;right:12px;top:10px}
+#blazor-error-ui .reload{margin-left:8px}
 .credits-main .credit-member strong,.credits-main .credit-member small{display:block}
 .credits-main .credit-member strong{font-size:13px;color:var(--navy)}
 .credits-main .credit-member small{margin-top:3px;color:var(--mu);font-size:11px}
